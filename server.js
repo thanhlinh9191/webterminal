@@ -41,13 +41,17 @@ const CLAUDE_HISTORY_PATH = getClaudeHistoryPath();
 
 // Get shell for Windows
 const getShell = () => {
-    if (os.platform() !== 'win32') return 'bash';
+    if (os.platform() !== 'win32') {
+        // Use full path to shell on Unix systems
+        return process.env.SHELL || '/bin/bash';
+    }
 
     // Use PowerShell for better compatibility with npm global commands
     return 'powershell.exe';
 };
 
 const SHELL = getShell();
+console.log('Using shell:', SHELL);
 
 // Set environment for Claude Code - use actual user profile, not Administrator
 const ACTUAL_USER_HOME = 'C:\\Users\\15931 - Backend';
@@ -172,6 +176,21 @@ io.on('connection', (socket) => {
 
         let spawnCwd = options.cwd || os.homedir();
         console.log('Spawning PTY with cwd:', spawnCwd);
+        console.log('Using SHELL:', SHELL);
+        console.log('process.env.SHELL:', process.env.SHELL);
+
+        // Create clean environment for Unix systems
+        const spawnEnv = os.platform() === 'win32' ? CLAUDE_ENV : {
+            ...process.env,
+            TERM: process.env.TERM || 'xterm-256color',
+            COLORTERM: process.env.COLORTERM || 'truecolor',
+            HOME: os.homedir(),
+            SHELL: SHELL,
+            USER: process.env.USER || os.userInfo().username,
+            PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin'
+        };
+
+        console.log('Spawn env PATH:', spawnEnv.PATH);
 
         try {
             ptyProcess = pty.spawn(SHELL, [], {
@@ -179,7 +198,7 @@ io.on('connection', (socket) => {
                 cols: options.cols || 80,
                 rows: options.rows || 30,
                 cwd: spawnCwd,
-                env: CLAUDE_ENV,
+                env: spawnEnv,
                 useConpty: false  // Use WinPTY instead of ConPTY (fixes PM2 AttachConsole error)
             });
 

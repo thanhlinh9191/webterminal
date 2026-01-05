@@ -16,10 +16,10 @@ Terminal trên trình duyệt web với tích hợp Claude Code Sessions. Truy c
 
 ### Yêu Cầu
 - [Node.js](https://nodejs.org) v18+
-- [Git](https://git-scm.com) (cho Git Bash)
-- Windows với quyền Administrator
+- [Git](https://git-scm.com) (cho Git Bash trên Windows)
+- Windows hoặc macOS
 
-### 1 Click Setup
+### Windows - 1 Click Setup
 ```bash
 # Clone repo
 git clone https://github.com/TUAN130294/webterminal.git
@@ -30,6 +30,52 @@ npm install
 ```
 
 Sau đó chạy **MANAGER.bat** → Bấm **1**
+
+### macOS Setup
+
+```bash
+# Clone repo
+git clone https://github.com/TUAN130294/webterminal.git
+cd webterminal
+
+# Cài dependencies (node-pty sẽ tự build cho macOS)
+npm install
+
+# Cài PM2 global (nếu chưa có)
+npm install -g pm2
+
+# Khởi động với PM2
+pm2 start ecosystem.config.js
+
+# Mở trình duyệt
+open http://localhost:9000
+```
+
+#### Lệnh quản lý PM2 trên macOS
+
+| Lệnh | Mô tả |
+|------|-------|
+| `pm2 start ecosystem.config.js` | Khởi động |
+| `pm2 stop web-terminal` | Dừng |
+| `pm2 restart web-terminal` | Khởi động lại |
+| `pm2 list` | Xem trạng thái |
+| `pm2 logs web-terminal` | Xem logs |
+| `pm2 logs web-terminal --lines 50 --nostream` | Xem 50 dòng log gần nhất |
+
+#### Tự động chạy khi macOS khởi động
+
+```bash
+pm2 startup
+pm2 save
+```
+
+#### Lưu ý khi dùng NVM trên macOS
+
+Nếu dùng NVM, cần source NVM trước khi chạy PM2:
+```bash
+source ~/.nvm/nvm.sh
+pm2 list
+```
 
 ## 🛠️ Quản Lý - MANAGER.bat
 
@@ -117,6 +163,32 @@ const ACTUAL_USER_HOME = 'C:\\Users\\YOUR_USERNAME';
 ### Lỗi khi chạy CCS
 - Đảm bảo Git đã cài và trong PATH
 - Kiểm tra `CLAUDE_CODE_GIT_BASH_PATH` trong server.js
+
+### macOS: "posix_spawnp failed"
+Lỗi này xảy ra khi `node-pty` chưa được build cho macOS:
+```bash
+# Rebuild node-pty
+npm uninstall node-pty
+npm install node-pty
+
+# Kiểm tra build thành công
+ls node_modules/node-pty/build/Release/
+# Phải có: pty.node và spawn-helper
+
+# Restart PM2
+pm2 restart web-terminal
+```
+
+### macOS: "command not found: pm2"
+Nếu dùng NVM, PM2 không có trong PATH mặc định:
+```bash
+# Thêm vào ~/.zshrc hoặc ~/.bashrc
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+
+# Hoặc chạy trực tiếp
+source ~/.nvm/nvm.sh && pm2 list
+```
 
 ## 🛡️ Bảo Mật
 
