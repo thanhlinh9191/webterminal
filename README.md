@@ -115,7 +115,9 @@ pm2 list
 
 ## 📱 Truy Cập Từ Điện Thoại
 
-1. Tìm IP máy tính: `ipconfig`
+1. Tìm IP máy tính:
+   - **Windows:** `ipconfig`
+   - **macOS:** `ipconfig getifaddr en0`
 2. Kết nối cùng WiFi
 3. Truy cập: `http://<IP>:9000`
 
@@ -190,11 +192,56 @@ export NVM_DIR="$HOME/.nvm"
 source ~/.nvm/nvm.sh && pm2 list
 ```
 
+## 🌐 Truy Cập Từ Xa với Tailscale
+
+[Tailscale](https://tailscale.com) cho phép truy cập web terminal từ bất kỳ đâu qua mạng VPN an toàn.
+
+### Cài đặt Tailscale trên macOS
+
+```bash
+# Cài qua Homebrew
+brew install tailscale
+
+# Hoặc tải app từ Mac App Store
+# https://apps.apple.com/app/tailscale/id1475387142
+```
+
+### Thiết lập
+
+1. Khởi động Tailscale:
+   ```bash
+   # Nếu cài qua Homebrew
+   sudo tailscaled &
+   tailscale up
+   ```
+   Hoặc mở app Tailscale từ Applications
+
+2. Đăng nhập tài khoản Tailscale (Google/Microsoft/GitHub)
+
+3. Lấy IP Tailscale:
+   ```bash
+   tailscale ip -4
+   # Ví dụ: 100.x.x.x
+   ```
+
+4. Truy cập từ thiết bị khác (đã cài Tailscale):
+   ```
+   http://100.x.x.x:9000
+   ```
+
+### Cài Tailscale trên thiết bị khác
+
+- **iOS/Android:** Tải app Tailscale từ App Store/Play Store
+- **Windows:** Tải từ https://tailscale.com/download
+- **Linux:** `curl -fsSL https://tailscale.com/install.sh | sh`
+
+Đăng nhập cùng tài khoản → Tự động kết nối VPN → Truy cập web terminal!
+
 ## 🛡️ Bảo Mật
 
-- Chỉ sử dụng trong mạng LAN tin cậy
-- Không expose ra Internet công cộng
-- Sử dụng VPN nếu cần truy cập từ xa
+- Chỉ sử dụng trong mạng LAN tin cậy hoặc qua Tailscale VPN
+- Không expose trực tiếp ra Internet công cộng
+- Tailscale mã hóa end-to-end, an toàn hơn port forwarding
 
 ## 📄 License
 
